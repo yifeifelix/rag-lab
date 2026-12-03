@@ -1,8 +1,37 @@
 # RAG Lab
 
-A hands-on course for learning **Retrieval-Augmented Generation** from first principles.
-Thirteen lessons, each with a short explanation, runnable code, auto-checked exercises and links to
-the best community notebooks for going deeper.
+**Learn Retrieval-Augmented Generation step by step, in plain English.**
+
+A hands-on course for beginners: thirteen lessons, each with an everyday analogy, a picture,
+runnable code, an auto-checked exercise and links to the best community notebooks for going
+deeper. No AI background needed - just Python basics.
+
+![The library, the librarian and the writer](course/images/00_three_helpers.svg)
+
+*The whole course uses one picture: a **library** of document cards, a **librarian** who finds the
+right cards, and a **writer** who answers only from them - with footnotes.*
+
+## What it looks like
+
+| Read the lessons on the course website | Run the code and do the exercises in JupyterLab |
+|---|---|
+| ![Course website showing lesson 11 and its results](docs/screenshots/course-website.png) | ![JupyterLab with lesson 11 open as a notebook](docs/screenshots/jupyterlab.png) |
+
+Every exercise is checked automatically: you get ✅ when it works, or ❌ with a hint, and
+`⏳ not implemented yet` before you start.
+
+<details>
+<summary>More pictures from the lessons</summary>
+
+![Combining two searches with Reciprocal Rank Fusion](course/images/05_rrf.svg)
+
+![Two-stage retrieval with re-ranking](course/images/06_rerank.svg)
+
+![The NLP learning path](course/images/12_learning_path.svg)
+
+</details>
+
+## What's inside
 
 | You get | Where |
 |---|---|
