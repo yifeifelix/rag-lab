@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Call local CLIProxyAPI without returning its client key to the caller.
+
+One-time setup in your normal Mac terminal:
+    python3 scripts/llm setup
+Then:
+    python3 scripts/llm models
+    printf 'Reply with one short greeting.' | python3 scripts/llm chat
+
+The shared Keychain item defaults to service local.cliproxyapi.client and your
+current account. The real key is entered at an interactive security(1) prompt;
+it is never a script argument. There is deliberately no print-key or arbitrary
+command mode. This prevents routine output exposure, not a hostile process
+running with the same user's permissions. It does not migrate an existing .env.
+Only use a CLIProxyAPI client access key, never its management key or provider
+OAuth tokens. This helper uses the Mac host address, not host.docker.internal.
+"""
+
+import argparse
+import getpass
+import json
+import os
+import subprocess
+import sys
+from urllib import error, request
+from urllib.parse import urlsplit
+
+
+class SafeError(Exception):
+    """A message safe to return without a request, response body or credential."""
+
+
+def local_base(value):
+    try:
+        parsed = urlsplit(value)
+        port = parsed.port
+    except ValueError:
+        raise SafeError('Invalid local base URL') from None
+    if (parsed.scheme != 'http' or parsed.hostname not in {'127.0.0.1', 'localhost', '::1'}
+            or parsed.username is not None or parsed.password is not None
+            or parsed.query or parsed.fragment or parsed.path.rstrip('/') != '/v1'
+            or port is None):
+        raise SafeError('Use an HTTP loopback URL with an explicit port and /v1 path')
+    return value.rstrip('/')
+
+
+def current_account():
+    # Resolved only when needed: getuser() raises KeyError for a uid with no
+    # passwd entry (e.g. a container user), which broke parser construction.
+    try:
+        return getpass.getuser()
+    except (KeyError, OSError):
+        raise SafeError('Cannot determine the current user; pass --account') from None
+
+
+def read_key(service, account):
+    if sys.platform != 'darwin':
+        raise SafeError('Run this helper on the Mac host; containers cannot read macOS Keychain')
+    try:
+        result = subprocess.run(
+            ['/usr/bin/security', 'find-generic-password', '-s', service, '-a', account, '-w'],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        raise SafeError('Keychain access failed; check the item and its access permissions') from None
+    if result.returncode:
+        raise SafeError('Keychain item unavailable; run setup in your normal Mac terminal')
+    try:
+        key = result.stdout.decode('utf-8').rstrip('\r\n')
+    except UnicodeDecodeError:
+        raise SafeError('Expected a UTF-8 client access key') from None
+    if not key or any(ord(char) < 33 or ord(char) > 126 for char in key):
+        raise SafeError('Expected a nonempty printable client access key without whitespace')
+    return key
+
+
+class NoRedirect(request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Do not forward the Authorization header to a redirected destination.
+        return None
+
+
+def api_json(base, path, key, payload=None):
+    base = local_base(base)
+    if path not in {'/models', '/chat/completions'}:
+        raise SafeError('Unsupported API route')
+    body = None if payload is None else json.dumps(payload).encode('utf-8')
+    req = request.Request(base + path, data=body, headers={
+        'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+    # Ignore ambient HTTP proxy variables: credentials stay on the loopback route.
+    opener = request.build_opener(request.ProxyHandler({}), NoRedirect())
+    try:
+        with opener.open(req, timeout=30) as response:
+            data = response.read(2_000_001)
+        if len(data) > 2_000_000:
+            raise SafeError('Response exceeds helper size limit')
+        return json.loads(data)
+    except error.HTTPError as exc:
+        # The provider's body may echo request details. Never print it.
+        status = exc.code
+        exc.close()
+        raise SafeError('CLIProxyAPI returned HTTP ' + str(status)) from None
+    except (error.URLError, TimeoutError, OSError):
+        raise SafeError('Cannot reach the local CLIProxyAPI endpoint') from None
+    except (ValueError, UnicodeError):
+        raise SafeError('CLIProxyAPI returned an invalid JSON response') from None
+
+
+def public_text(value, key):
+    return str(value).replace(key, '[REDACTED]')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--service', default='local.cliproxyapi.client')
+    parser.add_argument('--account', default=None, help='Keychain account (default: current user)')
+    parser.add_argument('--base-url', default='http://127.0.0.1:8317/v1')
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('setup', help='Interactively store a client key in macOS Keychain; never pass it as an argument')
+    commands.add_parser('models', help='Return only available model IDs')
+    chat = commands.add_parser('chat', help='Read prompt from stdin and return answer text')
+    chat.add_argument('--model', default='gemini-4-hydrogen-xhigh')
+    args = parser.parse_args(argv)
+    try:
+        base = local_base(args.base_url)
+        account = args.account or current_account()
+        if args.command == 'setup':
+            if sys.platform != 'darwin' or not sys.stdin.isatty():
+                raise SafeError('Run setup interactively in your normal Mac terminal')
+            # security(1) documents -w LAST as the secure interactive prompt.
+            os.execv('/usr/bin/security', ['/usr/bin/security', 'add-generic-password', '-U',
+                     '-s', args.service, '-a', account, '-w'])
+        payload = None
+        if args.command == 'chat':
+            prompt = sys.stdin.read(100_001)
+            if not prompt.strip() or len(prompt) > 100_000:
+                raise SafeError('Provide a nonempty prompt of at most 100000 characters on stdin')
+            payload = {'model': args.model, 'messages': [{'role': 'user', 'content': prompt}],
+                       'max_tokens': 2000, 'stream': False}
+        key = read_key(args.service, account)
+        data = api_json(base, '/models' if args.command == 'models' else '/chat/completions', key, payload)
+        if args.command == 'models':
+            ids = sorted({public_text(item['id'], key) for item in data['data'] if isinstance(item.get('id'), str)})
+            print('\n'.join(ids))
+        else:
+            content = data['choices'][0]['message']['content']
+            if not isinstance(content, str) or not content.strip():
+                raise SafeError('Model returned no text; check model compatibility and reasoning budget')
+            print(public_text(content, key))
+        return 0
+    except SafeError as exc:
+        print('LLM helper: ' + str(exc), file=sys.stderr)
+        return 1
+    except (KeyError, IndexError, TypeError, AttributeError):
+        print('LLM helper: Unexpected response format', file=sys.stderr)
+        return 1
+    except OSError:
+        print('LLM helper: Local operating-system operation failed', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

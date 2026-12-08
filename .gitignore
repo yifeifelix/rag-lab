@@ -19,6 +19,9 @@ workspace/
 site/
 references/
 
+# Personal interview preparation (not part of the open-source RAG course)
+/interview_practice/
+
 # Archived workbench runtime data
 legacy/data/workspaces/
 legacy/data/**/index/
