@@ -207,3 +207,44 @@ another topic - try it and look at which sections change.
 Documentation and code use many rare names and symbols, so they need more tokens per character
 than everyday English; long lists of numbers are usually the most "expensive" because digits get
 split into many small pieces.
+
+## 13.1 Picking settings
+
+```python
+rows = []
+for size in (400, 800, 1500):
+    system = rs.RAGSystem(docs, settings=rs.Settings(chunk_size=size), verbose=False)
+    for reranker in (False, True):
+        system.settings.use_reranker = reranker
+        report = system.evaluate(exam)
+        rows.append({"chunk_size": size, "re-ranker": reranker, "recall@5": report["recall@5"],
+                     "mrr": report["mrr"], "seconds": report["seconds_per_question"]})
+pd.DataFrame(rows).round(3)
+```
+
+There is no single right answer - a good answer names the trade-off. For example: "800 without
+the re-ranker: as good as the best on average, and answers in milliseconds. I'd switch the
+re-ranker on if users' questions turn out to be vaguer than the exam's."
+
+## 13.2 A more careful library
+
+```python
+class CarefulRAG(rs.RAGSystem):
+    min_score = -7.0
+
+    def ask(self, question: str) -> rs.Answer:
+        found = self.search(question)
+        best_score = found[0][1] if found else float("-inf")
+        if best_score < self.min_score:
+            return rs.Answer(question, rs.REFUSAL, [c for c, _ in found], [s for _, s in found])
+        return super().ask(question)
+```
+
+One number can't work for every library because the re-ranker's scores depend on how the
+questions and documents are written: the short, direct Cedar policies match their questions
+very strongly (+6 and above), while long Python docstrings match real questions much more
+weakly (some correct ones score around -5). Measure the scores of answerable and unanswerable
+questions on *your* library and put the minimum between them.
+
+(This version searches twice for confident questions - once here, once inside `super().ask`.
+To avoid that, copy the body of `RAGSystem.ask` and reuse `found`.)

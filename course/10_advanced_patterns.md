@@ -230,8 +230,10 @@ Lesson 8. If it doesn't improve the scores **on your questions**, it isn't worth
 🎉 **Congratulations - you've finished the RAG part of the course!** You now know how every part
 of a RAG system works and how to measure it.
 
-**Next:** two final lessons zoom out from RAG to the whole field it belongs to - **NLP** - and give
-you a learning path for going further.
+**Next:** two lessons zoom out from RAG to the whole field it belongs to - **NLP** - and give
+you a learning path for going further. Then the **capstone** (Lesson 13) puts lessons 1-9
+together into one complete RAG system you can take home. Want to build first? You can jump
+straight to Lesson 13 and come back to 11-12 later.
 
 ## Want to go deeper? (optional)
 

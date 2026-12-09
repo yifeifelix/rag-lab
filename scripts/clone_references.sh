@@ -23,6 +23,8 @@ pguso/rag-from-scratch
 IlyaRice/RAG-Challenge-2
 HKUDS/LightRAG
 VectifyAI/PageIndex
+jamwithai/production-agentic-rag-course
+anthropics/claude-cookbooks
 huggingface/course
 graykode/nlp-tutorial
 yandexdataschool/nlp_course

@@ -581,8 +581,60 @@ def fig_learning_path():
     svg("12_learning_path.svg", 900, 380, b, "A five-stage NLP learning path")
 
 
+# --- Lesson 13: the complete system -----------------------------------------
+
+def fig_capstone():
+    def step(x, y, w, h, colors, title, detail, lesson, dash=False):
+        out = rect(x, y, w, h, colors, rx=12, dash=dash)
+        out += text(x + w / 2, y + 26, title, 14, weight="bold", fill=colors[1])
+        out += text(x + w / 2, y + 47, detail, 12)
+        out += text(x + w / 2, y + h - 10, lesson, 11, fill=MUTED, italic=True)
+        return out
+
+    b = ""
+    # Phase 1: build the library, once.
+    b += text(40, 40, "🏗️ Build the library – once", 16, anchor="start", weight="bold", fill=BLUE[1])
+    b += step(40, 62, 160, 92, BLUE, "1 · Load", [".jsonl, .md, .txt", "or a whole folder"], "lesson 1")
+    b += step(240, 62, 190, 92, BLUE, "2 · Cut into cards", ["whole paragraphs,", "+ document › section label"], "lesson 1")
+    b += step(470, 56, 170, 48, BLUE, "3 · Meaning index", [], "")
+    b += text(555, 97, "lessons 2-3", 11, fill=MUTED, italic=True)
+    b += step(470, 114, 170, 48, BLUE, "4 · Keyword index", [], "")
+    b += text(555, 155, "lesson 4 (BM25)", 11, fill=MUTED, italic=True)
+    b += arrow(200, 108, 236, 108, BLUE[1])
+    b += arrow(430, 96, 466, 82, BLUE[1])
+    b += arrow(430, 120, 466, 136, BLUE[1])
+    b += rect(690, 56, 180, 48, GREY, rx=12)
+    b += text(780, 77, "5 · Settings", 14, weight="bold", fill=MUTED)
+    b += text(780, 95, "every knob in one place", 11, fill=MUTED, italic=True)
+    b += text(690, 134, ["indexes are saved to disk", "and reused on every run"], 12, anchor="start", fill=MUTED, italic=True)
+
+    # Phase 2: every question.
+    b += text(40, 236, "🙋 Every question", 16, anchor="start", weight="bold", fill=GREEN[1])
+    b += path("M555 166 L555 205 L358 205 L358 250", BLUE[1])
+    b += text(456, 197, "both indexes", 12, fill=BLUE[1], halo=True)
+    b += rect(24, 275, 76, 44, YELLOW, rx=22)
+    b += text(62, 302, "❓", 18)
+    b += step(124, 254, 135, 86, GREEN, "6 · Rephrase", ["3 rewrites", "(optional)"], "lesson 9", dash=True)
+    b += step(283, 254, 150, 86, GREEN, "7 · Search", ["meaning + keywords,", "combine with RRF"], "lessons 3-5")
+    b += step(457, 254, 135, 86, GREEN, "8 · Re-rank", ["careful look at", "the top 30"], "lesson 6")
+    b += step(616, 254, 150, 86, ORANGE, "9 · Write", ["only from the cards,", "cite [1], or refuse"], "lesson 7")
+    b += rect(790, 275, 86, 44, GREEN, rx=22)
+    b += text(833, 302, "✅ [1]", 15)
+    for x1, x2, color in [(100, 120, GREEN[1]), (259, 279, GREEN[1]), (433, 453, GREEN[1]),
+                          (592, 612, ORANGE[1]), (766, 786, ORANGE[1])]:
+        b += arrow(x1, 297, x2, 297, color)
+    b += text(604, 362, "top 5 cards", 12, fill=ORANGE[1])
+
+    # Phase 3: measure.
+    b += rect(40, 384, 830, 46, PURPLE, rx=14)
+    b += text(455, 413, "10 · Measure after every change: exam scores (recall@5, MRR) and a trace of every step – lesson 8",
+              13, fill=PURPLE[1])
+    svg("13_capstone.svg", 900, 450, b, "The complete RAG system: build once, then answer every question")
+
+
 if __name__ == "__main__":
     for fig in (fig_three_helpers, fig_chunking, fig_meaning_map, fig_vector_search, fig_bm25, fig_rrf,
-                fig_rerank, fig_prompt, fig_eval, fig_query, fig_crag, fig_nlp_map, fig_learning_path):
+                fig_rerank, fig_prompt, fig_eval, fig_query, fig_crag, fig_nlp_map, fig_learning_path,
+                fig_capstone):
         fig()
     print("wrote", len(list(OUT.glob("*.svg"))), "figures to", OUT)

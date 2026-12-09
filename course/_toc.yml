@@ -23,6 +23,9 @@ parts:
     chapters:
       - file: 11_nlp_big_picture
       - file: 12_nlp_learning_path
+  - caption: Capstone project
+    chapters:
+      - file: 13_capstone_rag_system
   - caption: Reference
     chapters:
       - file: glossary

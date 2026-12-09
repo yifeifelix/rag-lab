@@ -318,6 +318,7 @@ right tool for the size of the job is a big part of NLP work.
 - A leaked test set can turn 55% into a fake 95%.
 
 **Next lesson:** a map for continuing your NLP journey, using the best free courses on GitHub.
+After that, the capstone (Lesson 13) builds one complete RAG system.
 
 ## Want to go deeper? (optional)
 

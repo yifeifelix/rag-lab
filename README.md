@@ -2,7 +2,7 @@
 
 **Learn Retrieval-Augmented Generation step by step, in plain English.**
 
-A hands-on course for beginners: thirteen lessons, each with an everyday analogy, a picture,
+A hands-on course for beginners: fourteen lessons, each with an everyday analogy, a picture,
 runnable code, an auto-checked exercise and links to the best community notebooks for going
 deeper. No AI background needed - just Python basics.
 
@@ -39,6 +39,7 @@ Every exercise is checked automatically: you get ✅ when it works, or ❌ with 
 | Read-only course website | `http://<this-mac>:8000` |
 | Lesson sources | `course/` (your editable copies live in `workspace/`) |
 | Small, readable RAG library used by the lessons | `src/raglab/` |
+| A complete RAG system in one file, to copy into your own projects | `capstone/` |
 | Corpora and labelled questions | `data/python_docs/`, `data/policies/` |
 | Community repos for deeper study (local only) | `references/` |
 
@@ -59,6 +60,7 @@ Every exercise is checked automatically: you get ✅ when it works, or ❌ with 
 | 10 | Self-correcting and agentic RAG | evaluate CRAG vs. plain RAG |
 | 11 | The bigger picture: where RAG sits in NLP | implement accuracy, sort text into topics three ways |
 | 12 | Your NLP learning path (tokens, five study stages) | count tokens, make a study plan |
+| 13 | **Capstone:** one complete RAG system in one file (`capstone/rag_system.py`) | pick settings, add a confidence gate, use your own documents |
 
 Lessons 0-6 and 8 (retrieval parts) run fully offline: the embedding model
 (`BAAI/bge-small-en-v1.5`) and re-ranker (`cross-encoder/ms-marco-MiniLM-L-6-v2`) are baked into
@@ -110,6 +112,8 @@ open-source licence, so their content is never copied into this project):
 - [pguso/rag-from-scratch](https://github.com/pguso/rag-from-scratch)
 - [IlyaRice/RAG-Challenge-2](https://github.com/IlyaRice/RAG-Challenge-2)
 - [HKUDS/LightRAG](https://github.com/HKUDS/LightRAG), [VectifyAI/PageIndex](https://github.com/VectifyAI/PageIndex)
+- [jamwithai/production-agentic-rag-course](https://github.com/jamwithai/production-agentic-rag-course) - build a production RAG system week by week (capstone)
+- [anthropics/claude-cookbooks](https://github.com/anthropics/claude-cookbooks) - includes the contextual retrieval guide (capstone; large: about 400 MB)
 
 For the NLP learning path (lesson 12):
 

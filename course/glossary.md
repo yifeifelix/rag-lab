@@ -54,4 +54,7 @@ and points to the lesson that explains it.
 | **Transformer** | The neural-network design inside almost every modern language model | The engine inside the car | 11, 12 |
 | **Subword tokens** | The pieces modern models split text into: common words whole, rare words in parts | Reading "un-believ-able" in chunks | 12 |
 | **Fine-tuning** | Further training a pretrained model on your own examples | A trained chef learning your restaurant's menu | 12 |
+| **Contextual chunk header** | A label put in front of every card saying which document and section it came from | Writing the recipe's name at the top of every card cut from it | 13 |
+| **Trace** | A record of what happened at every step for one question | A parcel's tracking history | 13 |
+| **Confidence gate** | Skip the writer and say "I don't know" when even the best card matches poorly | A librarian who says "we don't have that" instead of handing you something random | 13 |
 | **Agent / agentic RAG** | An AI that decides for itself when and what to search, in a loop | A detective following clues | 10 |

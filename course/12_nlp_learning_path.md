@@ -206,4 +206,5 @@ month.
   real applications.
 - All the recommended courses are free, on GitHub, and already in your `references` folder.
 
-🎓 **You've reached the end of RAG Lab.** Thank you for learning with us - and good luck on the road ahead!
+**Next - the last lesson:** the capstone. You'll put everything from lessons 1-9 into one
+complete, runnable RAG system - and point it at your own documents.
